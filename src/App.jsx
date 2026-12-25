@@ -18,6 +18,7 @@ import { Logo } from './components/Logo.jsx';
 import { UpdateBanner } from './components/UpdateBanner.jsx';
 import { AboutDialog } from './components/AboutDialog.jsx';
 import { useUpdate } from './hooks/useUpdate';
+import { OnboardingBar } from './components/OnboardingBar';
 import { fmtShort, vacationStatus } from './utils/vacation';
 
 const BLUE = { grad: "linear-gradient(135deg,#4c8dff,#2f6ee8)", fg: "#fff", accent: "var(--blue)" };
@@ -166,7 +167,7 @@ function AppShell() {
     addSchedule, updateSchedule, deleteSchedule, addSlot, updateSlot, deleteSlot, reorderSlots,
     addSilenceMoment, updateSilenceMoment, deleteSilenceMoment,
     addSpecialAlert, updateSpecialAlert, deleteSpecialAlert,
-    uploadSound, deleteSound, toggleGlobal, updateWeekDay, toggleAutoSchedule, applyWeekSchedule, saveAlertSettings, saveVacation
+    reload, uploadSound, deleteSound, toggleGlobal, updateWeekDay, toggleAutoSchedule, applyWeekSchedule, saveAlertSettings, saveVacation
   } = useEduringState();
 
   const today = new Date().getDay();
@@ -321,6 +322,7 @@ function AppShell() {
             <div style={{ background: "var(--red-soft)", border: "1px solid rgba(240,96,93,0.35)", borderRadius: "var(--radius-sm)", padding: "12px 16px", fontSize: "0.9rem", color: "var(--red)" }}>{error}</div>
           )}
           <UpdateBanner update={upd.update} onPostpone={upd.postpone} onSkip={upd.skip} onInstall={upd.install} />
+          <OnboardingBar ob={state.onboarding} state={state} hasPassword={auth.hasPassword} onOpenTab={goTo} onOpenVacation={() => setVacOpen(true)} onChanged={reload} />
           {tab === "home" && (
             <>
               {alertStatus.status === "active" && (

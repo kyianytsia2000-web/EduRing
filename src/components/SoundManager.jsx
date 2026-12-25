@@ -72,7 +72,7 @@ export function SoundManager({
       color: "var(--text3)",
       textAlign: "center",
       padding: "16px"
-    }}>Ще немає завантажених звуків</div> : <div style={{
+    }}>Завантажте звуки, щоб дзвінки зазвучали. Підійдуть файли MP3 і WAV</div> : <div style={{
       display: "flex",
       flexDirection: "column",
       gap: "8px"

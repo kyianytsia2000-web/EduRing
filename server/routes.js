@@ -146,9 +146,40 @@ function createEduringRouter(dbHandle, soundsDir, updater) {
     if (req.method === 'GET' || req.method === 'HEAD') return next();
     if (req.path.startsWith('/auth/')) return next();
     if (/^\/update\/(check|postpone|skip|enabled|install)$/.test(req.path)) return next(); // свої правила вище
+    if (req.path === '/onboarding') return next(); // лише стан підказок, пароль не потрібен
     if (!hasPassword()) return next();
     if (tokenValid(req.get('x-eduring-token'), true)) return next();
     res.status(401).json({ error: 'Потрібен пароль', code: 'LOCKED' });
+  });
+
+  // ─── Навчання при першому запуску ───────────────────────────────────
+  // Стан зберігається в settings.onboarding (JSON): { active, steps: { id: 'done'|'skipped' } }.
+  // Навчання вмикається лише у свіжій установці. Якщо в програмі вже є звуки,
+  // уроки, сповіщення чи пароль, воно не з'являється й не повертається.
+  function readOnboarding() {
+    let ob = null;
+    try { ob = state.settings.onboarding ? JSON.parse(state.settings.onboarding) : null; } catch { ob = null; }
+    if (!ob || typeof ob !== 'object') {
+      const used = state.sounds.length || state.slots.length || state.silenceMoments.length || state.specialAlerts.length
+        || state.settings.password_hash || state.settings.alert_enabled === '1' || state.settings.alert_oblast_uid;
+      ob = { active: !used, steps: {} };
+      state.settings.onboarding = JSON.stringify(ob);
+      save();
+    }
+    return { active: !!ob.active, steps: ob.steps && typeof ob.steps === 'object' ? ob.steps : {} };
+  }
+  // Відкрита дія (без пароля): змінює лише стан підказок.
+  router.put('/onboarding', (req, res) => {
+    const ob = readOnboarding();
+    const { step, status, hide } = req.body || {};
+    if (hide) ob.active = false;
+    if (step !== undefined) {
+      if (!/^[a-z_]{1,30}$/.test(String(step)) || !['done', 'skipped'].includes(status)) return res.status(400).json({ error: 'Невірний крок' });
+      ob.steps[step] = status;
+    }
+    state.settings.onboarding = JSON.stringify(ob);
+    save();
+    res.json(ob);
   });
 
   router.get('/me', (req, res) => res.json({ role: 'admin', fullName: 'Локальний режим' }));
@@ -171,6 +202,7 @@ function createEduringRouter(dbHandle, soundsDir, updater) {
       specialAlerts: [...state.specialAlerts].sort((a, b) => a.time.localeCompare(b.time)),
       sounds: state.sounds.map((s) => ({ id: s.id, name: s.name, url: `/api/eduring/sounds/${s.id}/file`, category: s.category })),
       globalEnabled: state.settings.global_enabled === '1',
+      onboarding: readOnboarding(),
       vacation: readVacation(state.settings),
       autoSchedule: state.settings.auto_schedule === '1',
       activeScheduleId: state.settings.active_schedule_id || null,

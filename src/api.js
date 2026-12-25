@@ -114,6 +114,11 @@ export const api = {
   deleteSound: e => apiFetch(`/sounds/${e}`, {
     method: "DELETE"
   }),
+  setOnboarding: e => apiFetch("/onboarding", {
+    method: "PUT",
+    open: true,
+    body: JSON.stringify(e)
+  }),
   saveSettings: e => apiFetch("/settings", {
     method: "PUT",
     body: JSON.stringify(e)
