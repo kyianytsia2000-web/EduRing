@@ -34,7 +34,17 @@ export function AirAlerts({
       soundId: c,
       endSoundId: m,
       apiToken: g || void 0
-    }), d(!0), setTimeout(() => d(!1), 2e3);
+    }), v(""), d(!0), setTimeout(() => d(!1), 2e3);
+  }
+  async function deleteToken() {
+    await t({
+      enabled: S,
+      oblastUid: i,
+      raionUid: u,
+      soundId: c,
+      endSoundId: m,
+      clearToken: !0
+    }), v("");
   }
   const ve = f === "active",
     _ = f === "inactive";
@@ -188,15 +198,34 @@ export function AirAlerts({
           color: "var(--text2)"
         }}>{"Особистий токен "}<a href="https://devs.alerts.in.ua" target="_blank" rel="noopener noreferrer" style={{
             color: "var(--blue)"
-          }}>(отримати на devs.alerts.in.ua)</a></label><input type="password" placeholder="Встав токен, якщо ще не збережений" value={g} onChange={I => v(I.target.value)} style={{
+          }}>(отримати на devs.alerts.in.ua)</a></label><div style={{
+        display: "flex",
+        gap: "8px",
+        alignItems: "center"
+      }}><input type="password" placeholder={e && e.tokenSaved ? "Токен збережено на цьому комп'ютері" : "Встав токен"} value={g} onChange={I => v(I.target.value)} style={{
           background: "var(--bg2)",
           border: "1px solid var(--border)",
           borderRadius: "var(--radius-xs)",
           padding: "7px 10px",
           color: "var(--text)",
           fontSize: "0.85rem",
-          width: "100%"
-        }} /></div><div style={{
+          flex: 1,
+          minWidth: 0
+        }} />{e && e.tokenSaved ? <button type="button" onClick={deleteToken} style={{
+          background: "transparent",
+          border: "1px solid rgba(239,68,68,0.45)",
+          borderRadius: "var(--radius-xs)",
+          padding: "7px 12px",
+          color: "#ef4444",
+          fontSize: "0.8rem",
+          fontWeight: 600,
+          whiteSpace: "nowrap",
+          cursor: "pointer"
+        }}>Видалити токен</button> : null}</div><div style={{
+        fontSize: "0.7rem",
+        color: "var(--text3)",
+        lineHeight: 1.4
+      }}>{"Кожен користувач вводить власний токен. Він зберігається лише на цьому комп'ютері й не передається разом із програмою."}</div></div><div style={{
         display: "flex",
         flexDirection: "column",
         gap: "6px"

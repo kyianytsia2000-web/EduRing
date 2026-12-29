@@ -212,6 +212,7 @@ function createEduringRouter(dbHandle, soundsDir, updater) {
         raionUid: state.settings.alert_raion_uid || null,
         soundId: state.settings.alert_sound_id || null,
         endSoundId: state.settings.alert_end_sound_id || null,
+        tokenSaved: !!state.settings.alert_api_token,
       },
     });
   });
@@ -414,13 +415,14 @@ function createEduringRouter(dbHandle, soundsDir, updater) {
   // не браузер) — жодних обмежень CORS. Працює, якщо є інтернет; якщо
   // немає — просто error у відповіді, решта додатка не залежить від цього.
   router.put('/alert-settings', (req, res) => {
-    const { enabled, oblastUid, raionUid, soundId, endSoundId, apiToken } = req.body;
+    const { enabled, oblastUid, raionUid, soundId, endSoundId, apiToken, clearToken } = req.body;
     if (enabled !== undefined) state.settings.alert_enabled = enabled ? '1' : '0';
     if (oblastUid !== undefined) state.settings.alert_oblast_uid = oblastUid || '';
     if (raionUid !== undefined) state.settings.alert_raion_uid = raionUid || '';
     if (soundId !== undefined) state.settings.alert_sound_id = soundId || '';
     if (endSoundId !== undefined) state.settings.alert_end_sound_id = endSoundId || '';
-    if (apiToken !== undefined) state.settings.alert_api_token = apiToken || '';
+    if (clearToken === true) state.settings.alert_api_token = '';
+    else if (typeof apiToken === 'string' && apiToken.trim()) state.settings.alert_api_token = apiToken.trim();
     save();
     res.json({ ok: true });
   });
